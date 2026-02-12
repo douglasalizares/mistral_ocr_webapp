@@ -45,27 +45,28 @@ export async function POST(req: Request) {
         },
         maxSteps: 3,
         onStepFinish: ({ toolCalls, toolResults, finishReason, usage, text }) => {
+          if (process.env.NODE_ENV !== "development") return
           stepCounter++
-          console.log(`📊 Step ${stepCounter} Finished:`)
-          console.log("🏁 Finish Reason:", finishReason)
-          console.log("💬 Model Response:", text)
+          console.log(`Step ${stepCounter} Finished:`)
+          console.log("Finish Reason:", finishReason)
+          console.log("Model Response:", text)
 
           if (toolCalls && toolCalls.length > 0) {
-            console.log("🛠️ Tool Calls:")
+            console.log("Tool Calls:")
             toolCalls.forEach((call, index) => {
               console.log(`  [${index + 1}] Tool: ${call.toolName}, Arguments:`, call.args)
             })
           }
 
           if (toolResults && toolResults.length > 0) {
-            console.log("🔧 Tool Results:")
+            console.log("Tool Results:")
             toolResults.forEach((result, index) => {
               console.log(`  [${index + 1}] Result:`, typeof result === "object" ? JSON.stringify(result) : result)
             })
           }
 
           if (usage) {
-            console.log("📈 Usage:", usage)
+            console.log("Usage:", usage)
           }
 
           console.log("------------------------")

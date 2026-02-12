@@ -11,29 +11,17 @@ interface ErrorDisplayProps {
 }
 
 export function ErrorDisplay({ message, details, onRetry }: ErrorDisplayProps) {
-  // Try to parse JSON details if they exist
-  let parsedDetails = details
-  try {
-    if (details && details.startsWith("{")) {
-      const parsed = JSON.parse(details)
-      parsedDetails = JSON.stringify(parsed, null, 2)
-    }
-  } catch (e) {
-    // If parsing fails, use the original details
-    console.error("Failed to parse error details:", e)
-  }
-
   return (
     <Alert variant="destructive">
       <AlertCircle className="h-4 w-4" />
       <AlertTitle>Error</AlertTitle>
       <AlertDescription>
         <p>{message}</p>
-        {parsedDetails && (
+        {details && process.env.NODE_ENV === "development" && (
           <details className="mt-2 text-xs">
             <summary>Technical details</summary>
             <pre className="mt-1 whitespace-pre-wrap overflow-auto max-h-40 p-2 bg-background/50 rounded">
-              {parsedDetails}
+              {details}
             </pre>
           </details>
         )}

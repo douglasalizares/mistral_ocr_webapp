@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx next build:*)",
+      "Bash(npm run build:*)",
+      "Bash(where:*)",
+      "Bash(cmd /c \"where node && where npm\")",
+      "Bash(cmd /c \"pnpm --version\")",
+      "Bash(powershell -Command:*)"
+    ]
+  }
+}

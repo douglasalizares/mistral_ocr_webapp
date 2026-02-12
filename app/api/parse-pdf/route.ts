@@ -118,14 +118,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "No PDF file provided" }, { status: 400 })
     }
 
-    console.log(`Processing file: ${pdfFile.name}, size: ${pdfFile.size} bytes, isSample: ${isSample}`)
+    const isDev = process.env.NODE_ENV === "development"
+    if (isDev) console.log(`Processing file: ${pdfFile.name}, size: ${pdfFile.size} bytes, isSample: ${isSample}`)
 
     // 세션 ID 생성 (이미지 저장 및 추적용)
     const sessionId = uuidv4()
 
     // 샘플 PDF인 경우 목업 응답 사용
     if (isSample) {
-      console.log("Using mock response for sample PDF")
+      if (isDev) console.log("Using mock response for sample PDF")
       const mockResponse = await createMockResponse(pdfFile.name, sessionId)
       return NextResponse.json(mockResponse)
     }
@@ -143,7 +144,7 @@ export async function POST(request: NextRequest) {
       const fileObject = new File([buffer], pdfFile.name, { type: "application/pdf" })
 
       // 1단계: SDK를 사용하여 파일 업로드
-      console.log("Uploading file to Mistral...")
+      if (isDev) console.log("Uploading file to Mistral...")
 
       // Mistral SDK의 files.upload 메서드 사용
       const uploadResponse = await mistral.files.upload({
@@ -152,19 +153,19 @@ export async function POST(request: NextRequest) {
       })
 
       const fileId = uploadResponse.id
-      console.log(`File uploaded successfully. File ID: ${fileId}`)
+      if (isDev) console.log(`File uploaded successfully. File ID: ${fileId}`)
 
       // 2단계: 서명된 URL 가져오기
-      console.log("Getting signed URL...")
+      if (isDev) console.log("Getting signed URL...")
       const signedUrlResponse = await mistral.files.getSignedUrl({
         fileId: fileId,
         expiry: 1,
       })
       const signedUrl = signedUrlResponse.url
-      console.log("Signed URL obtained successfully")
+      if (isDev) console.log("Signed URL obtained successfully")
 
       // 3단계: OCR로 PDF 처리
-      console.log("Processing PDF with OCR...")
+      if (isDev) console.log("Processing PDF with OCR...")
 
       // OCR 요청 데이터 생성
       const ocrRequestData: OCRRequest = {
@@ -179,28 +180,30 @@ export async function POST(request: NextRequest) {
 
       // Mistral SDK의 ocr.process 메서드 사용
       const ocrResponse = await mistral.ocr.process(ocrRequestData)
-      console.log(`OCR processing complete. Pages processed: ${ocrResponse.pages.length}`)
+      if (isDev) console.log(`OCR processing complete. Pages processed: ${ocrResponse.pages.length}`)
 
       // OCR 응답 처리
       const processedData = await processOcrResponse(ocrResponse, sessionId)
       return NextResponse.json(processedData)
     } catch (apiError) {
-      console.error("Error in API operations:", apiError)
+      if (isDev) console.error("Error in API operations:", apiError)
 
       // API 호출 실패 시 목업 응답으로 폴백
-      console.log("Falling back to mock response due to API error")
+      if (isDev) console.log("Falling back to mock response due to API error")
       const mockResponse = await createMockResponse(pdfFile.name, sessionId)
       return NextResponse.json(mockResponse)
     }
   } catch (error) {
     console.error("Error processing PDF:", error)
 
-    // 상세 오류 응답 생성
+    // Only expose error details in development, never in production
+    const isDev = process.env.NODE_ENV === "development"
     return NextResponse.json(
       {
         error: "Failed to process PDF",
-        message: error instanceof Error ? error.message : String(error),
-        details: error instanceof Error ? JSON.stringify(error, Object.getOwnPropertyNames(error)) : undefined,
+        message: isDev
+          ? (error instanceof Error ? error.message : String(error))
+          : "An internal error occurred. Please try again.",
       },
       { status: 500 },
     )
@@ -405,7 +408,7 @@ async function processOcrResponse(ocrResponse: OCRResponse, sessionId: string) {
           // 간단한 문자열 대체
           processedMarkdown = processedMarkdown.split(imagePattern).join(imageReplacement)
         } catch (e) {
-          console.error(`Error replacing image ${id} in markdown:`, e)
+          if (process.env.NODE_ENV === "development") console.error(`Error replacing image ${id} in markdown:`, e)
         }
       })
 
@@ -471,7 +474,9 @@ async function processOcrResponse(ocrResponse: OCRResponse, sessionId: string) {
     .filter(Boolean)
     .filter((asset, index, self) => index === self.findIndex((a) => a?.id === asset?.id))
 
-  console.log(`Processed ${processedPages.length} pages with ${storedAssets.length} stored assets`)
+  if (process.env.NODE_ENV === "development") {
+    console.log(`Processed ${processedPages.length} pages with ${storedAssets.length} stored assets`)
+  }
 
   // 처리된 데이터 반환
   return {

@@ -1,0 +1,15 @@
+services:
+  mistral-ocr-webapp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.local
+    volumes:
+      - ocr-images:/app/public/assets/ocr-images
+    restart: unless-stopped
+
+volumes:
+  ocr-images:

@@ -74,11 +74,9 @@ export default function Home() {
     formData.append("isSample", isSample.toString())
 
     try {
-      // 업로드 단계 시뮬레이션
       await new Promise((resolve) => setTimeout(resolve, 1500))
       setProcessingStage("processing")
 
-      // 처리 단계 시뮬레이션
       await new Promise((resolve) => setTimeout(resolve, 2000))
       setProcessingStage("extracting")
 
@@ -97,26 +95,8 @@ export default function Home() {
     } catch (error) {
       console.error("Error processing PDF:", error)
 
-      // 더 자세한 오류 정보 추출
-      let errorMessage = error instanceof Error ? error.message : "An unexpected error occurred"
-      let errorDetails = error instanceof Error ? error.stack : undefined
-
-      // 오류가 API에서 발생했고 세부 정보가 있는 경우
-      if (error instanceof Error && error.message.includes("Failed to process PDF")) {
-        try {
-          // 수정: 정규식에서 줄바꿈 문제 해결
-          const errorStack = error.stack || ""
-          const bodyMatch = errorStack.match(/body: (.+?)(?:\n|$)/)
-
-          if (bodyMatch && bodyMatch[1]) {
-            const errorBody = JSON.parse(bodyMatch[1])
-            errorMessage = errorBody.message || errorBody.error || errorMessage
-            errorDetails = errorBody.details || errorBody.stack || JSON.stringify(errorBody)
-          }
-        } catch (e) {
-          console.error("Failed to parse error details:", e)
-        }
-      }
+      const errorMessage = error instanceof Error ? error.message : "An unexpected error occurred"
+      const errorDetails = error instanceof Error ? error.stack : undefined
 
       setError({
         message: errorMessage,
