@@ -1,5 +1,20 @@
 # Mistral OCR PDF Parser
 
+Uso
+
+# Construir y levantar
+docker compose up --build
+
+# En background
+docker compose up --build -d
+
+# Ver logs
+docker compose logs -f
+
+# Parar
+docker compose down
+Las API keys de tu .env.local se inyectan como variables de entorno en runtime, nunca se copian dentro de la imagen Docker.
+
 > A powerful document processing solution that combines OCR capabilities with interactive AI chat interface.
 
 ## 🚀 Features
