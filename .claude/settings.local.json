@@ -6,7 +6,14 @@
       "Bash(where:*)",
       "Bash(cmd /c \"where node && where npm\")",
       "Bash(cmd /c \"pnpm --version\")",
-      "Bash(powershell -Command:*)"
+      "Bash(powershell -Command:*)",
+      "Bash(export PATH=\"/c/Program Files/nodejs:$HOME/AppData/Roaming/npm:$HOME/AppData/Local/pnpm:$PATH\")",
+      "Bash(pnpm --version)",
+      "Bash(export PATH=\"/c/Program Files/nodejs:$HOME/AppData/Roaming/npm:$PATH\")",
+      "Bash(npm list:*)",
+      "Bash(npx pnpm:*)",
+      "Bash(mkdir -p \"d:/Desarrollo/Tools/mistral_ocr_webapp/lib/types\")",
+      "Bash(mkdir -p \"d:/Desarrollo/Tools/mistral_ocr_webapp/app/batch\")"
     ]
   }
 }

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { FileUploader } from "@/components/file-uploader"
 import { ProcessingIndicator } from "@/components/processing-indicator"
 import { ResultsViewer } from "@/components/results-viewer"
@@ -8,7 +9,7 @@ import { InfoPanel } from "@/components/info-panel"
 import { ErrorDisplay } from "@/components/error-display"
 import { SamplePdfOption } from "@/components/sample-pdf-option"
 import { Button } from "@/components/ui/button"
-import { School } from "lucide-react"
+import { School, FolderOpen } from "lucide-react"
 import { ThemeToggle } from "@/components/theme-toggle"
 
 // ResultsViewer props와 일치하는 인터페이스 정의
@@ -129,6 +130,11 @@ export default function Home() {
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold">Mistral OCR PDF Parser</h1>
           <div className="flex items-center gap-2">
+            <Link href="/batch">
+              <Button variant="ghost" size="icon" aria-label="Batch mode">
+                <FolderOpen className="h-5 w-5" />
+              </Button>
+            </Link>
             <Button
               variant="ghost"
               size="icon"
